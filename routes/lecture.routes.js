@@ -3,12 +3,15 @@ import authMiddleware from "../middlewares/auth.middleware.js";
 import adminMiddleware from "../middlewares/admin.middleware.js";
 import {
   createLecture,
-  getLectures,
+  getLecturesByCourse,
 } from "../controllers/lecture.controller.js";
 
 const router = express.Router();
 
-router.get("/", getLectures);
+// Public – get lectures of a course
+router.get("/:courseId", getLecturesByCourse);
+
+// Admin – create lecture
 router.post("/", authMiddleware, adminMiddleware, createLecture);
 
 export default router;
