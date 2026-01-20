@@ -1,13 +1,17 @@
 import express from "express";
-import { createCourse, getCourses } from "../controllers/course.controller.js";
 import authMiddleware from "../middlewares/auth.middleware.js";
-
+import adminMiddleware from "../middlewares/admin.middleware.js";
+import {
+  createCourse,
+  getCourses,
+} from "../controllers/course.controller.js";
 
 const router = express.Router();
 
+// Public – get all courses
 router.get("/", getCourses);
-router.post("/", protect, adminOnly, createCourse);
-router.get("/", authMiddleware, adminMiddleware, handler);
 
+// Admin only – create course
+router.post("/", authMiddleware, adminMiddleware, createCourse);
 
 export default router;
