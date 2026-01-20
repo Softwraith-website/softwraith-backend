@@ -1,8 +1,7 @@
 import jwt from "jsonwebtoken";
 import User from "../models/user.model.js";
 
-// 🔐 Protect middleware (login required)
-export const protect = async (req, res, next) => {
+const authMiddleware = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
 
@@ -20,16 +19,9 @@ export const protect = async (req, res, next) => {
 
     req.user = user;
     next();
-  } catch (error) {
+  } catch {
     return res.status(401).json({ message: "Invalid token" });
   }
 };
 
-// 🛑 Admin-only middleware
-export const adminOnly = (req, res, next) => {
-  if (req.user && req.user.role === "admin") {
-    next();
-  } else {
-    return res.status(403).json({ message: "Admin access only" });
-  }
-};
+export default authMiddleware;
