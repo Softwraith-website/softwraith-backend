@@ -1,37 +1,43 @@
 import Course from "../models/course.model.js";
 
 /**
- * @desc   Create a new course (Admin only)
- * @route  POST /api/courses
+ * @route   POST /api/courses
+ * @desc    Create course (ADMIN)
  */
 export const createCourse = async (req, res) => {
   try {
     const { title, description } = req.body;
 
-    if (!title || !description) {
-      return res.status(400).json({ message: "All fields are required" });
+    if (!title) {
+      return res.status(400).json({ message: "Course title required" });
+    }
+
+    const exists = await Course.findOne({ title });
+    if (exists) {
+      return res.status(400).json({ message: "Course already exists" });
     }
 
     const course = await Course.create({
       title,
       description,
+      createdBy: req.user.id
     });
 
     res.status(201).json(course);
-  } catch (error) {
+  } catch (err) {
     res.status(500).json({ message: "Server error" });
   }
 };
 
 /**
- * @desc   Get all courses
- * @route  GET /api/courses
+ * @route   GET /api/courses
+ * @desc    Get all courses
  */
-export const getAllCourses = async (req, res) => {
+export const getCourses = async (req, res) => {
   try {
     const courses = await Course.find().sort({ createdAt: -1 });
-    res.status(200).json(courses);
-  } catch (error) {
+    res.json(courses);
+  } catch (err) {
     res.status(500).json({ message: "Server error" });
   }
 };
