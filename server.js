@@ -11,16 +11,13 @@ import courseRoutes from "./routes/course.routes.js";
 import lectureRoutes from "./routes/lecture.routes.js";
 import enrollmentRoutes from "./routes/enrollment.routes.js";
 
-
-// Load env variables
 dotenv.config();
 
-// Initialize app
 const app = express();
 
-// --------------------
-// Global Middlewares
-// --------------------
+/* -------------------- */
+/* GLOBAL MIDDLEWARES   */
+/* -------------------- */
 app.use(express.json());
 
 app.use(
@@ -34,27 +31,29 @@ app.use(
   })
 );
 
-// --------------------
-// Database Connection
-// --------------------
+/* -------------------- */
+/* DATABASE             */
+/* -------------------- */
 connectDB();
 
-// --------------------
-// Routes
-// --------------------
-app.get("/api/health", (req, res) => {
-  res.status(200).json({ success: true, message: "Backend is healthy" });
-});
-
+/* -------------------- */
+/* ROUTES               */
+/* -------------------- */
+console.log("✅ mounting auth routes");
 app.use("/api/auth", authRoutes);
+
 app.use("/api/contact", contactRoutes);
 app.use("/api/courses", courseRoutes);
 app.use("/api/lectures", lectureRoutes);
 app.use("/api/enroll", enrollmentRoutes);
 
-// --------------------
-// Server Listener
-// --------------------
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ success: true, message: "Backend is healthy" });
+});
+
+/* -------------------- */
+/* SERVER               */
+/* -------------------- */
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
