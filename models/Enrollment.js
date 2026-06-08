@@ -1,24 +1,27 @@
 import mongoose from "mongoose";
 
-const enrollmentSchema = new mongoose.Schema(
-  {
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true
-    },
-
-    course: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Course",
-      required: true
-    }
+const enrollmentSchema = new mongoose.Schema({
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
   },
-  { timestamps: true }
-);
+  courseId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Course",
+  },
+  progress: {
+    type: Number,
+    default: 0,
+  },
+  completedLectures: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Lecture",
+  }],
+  completedAt: {
+    type: Date,
+  },
+}, { timestamps: true });
 
-// Prevent same user enrolling twice
-enrollmentSchema.index({ user: 1, course: 1 }, { unique: true });
+enrollmentSchema.index({ userId: 1, courseId: 1 }, { unique: true });
 
-const Enrollment = mongoose.model("Enrollment", enrollmentSchema);
-export default Enrollment;
+export default mongoose.model("Enrollment", enrollmentSchema);

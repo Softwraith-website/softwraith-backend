@@ -1,11 +1,14 @@
 import jwt from "jsonwebtoken";
 
-const generateToken = (id, role) => {
-  return jwt.sign(
-    { id, role },
-    process.env.JWT_SECRET,
-    { expiresIn: "7d" }
-  );
-};
+export const generateToken = (user) => {
+  const payload = {
+    id: String(user._id || user.id || user),
+    name: user.name,
+    email: user.email,
+    role: user.role,
+  };
 
-export default generateToken;
+  return jwt.sign(payload, process.env.JWT_SECRET, {
+    expiresIn: "7d",
+  });
+};

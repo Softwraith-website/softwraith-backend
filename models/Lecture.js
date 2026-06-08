@@ -1,36 +1,26 @@
 import mongoose from "mongoose";
 
-const lectureSchema = new mongoose.Schema(
-  {
-    course: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "Course",
-      required: true
-    },
-
-    title: {
-      type: String,
-      required: true
-    },
-
-    description: {
-      type: String,
-      required: true
-    },
-
-    videoUrl: {
-      type: String, // Cloudinary URL will go here
-      required: true
-    },
-
-    createdBy: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true
-    }
+const lectureSchema = new mongoose.Schema({
+  courseId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Course",
+    required: true,
   },
-  { timestamps: true }
-);
+  title: {
+    type: String,
+    required: true,
+  },
+  description: {
+    type: String,
+  },
+  videoUrl: {
+    type: String,
+    required: true,
+  },
+  order: {
+    type: Number,
+    required: true,
+  },
+}, { timestamps: true });
 
-const Lecture = mongoose.model("Lecture", lectureSchema);
-export default Lecture;
+export default mongoose.model("Lecture", lectureSchema);
