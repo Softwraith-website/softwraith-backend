@@ -32,7 +32,14 @@ app.use("/uploads", express.static(path.join(process.cwd(), "public", "uploads")
 app.set("trust proxy", 1);
 app.use(securityHeaders);
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 300 }));
-const allowedOrigins = [process.env.CLIENT_URL, "http://localhost:5173"].filter(Boolean);
+const allowedOrigins = [
+  process.env.CLIENT_URL,
+  "http://localhost:5173",
+  "https://softwraith.com",
+  "https://www.softwraith.com",
+  "http://softwraith.com",
+  "http://www.softwraith.com"
+].filter(Boolean);
 app.use(cors({
   origin: (origin, cb) => {
     if (!origin || allowedOrigins.includes(origin)) cb(null, true);
