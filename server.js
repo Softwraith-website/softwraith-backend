@@ -6,6 +6,7 @@ import mongoose from "mongoose";
 import connectDB from "./config/db.js";
 
 import authRoutes from "./routes/authRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
 import courseRoutes from "./routes/courseRoutes.js";
 import lectureRoutes from "./routes/lectureRoutes.js";
 import enrollmentRoutes from "./routes/enrollmentRoutes.js";
@@ -51,6 +52,7 @@ app.use(requestLogger);
 
 // Routes
 app.use("/api/auth", authRoutes);
+app.use("/api/users", userRoutes);
 app.use("/api/courses", courseRoutes);
 app.use("/api/lectures", lectureRoutes);
 app.use("/api/enroll", enrollmentRoutes);

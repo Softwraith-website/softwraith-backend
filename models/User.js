@@ -24,6 +24,11 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    bio: {
+      type: String,
+      maxlength: 300,
+      default: "",
+    },
     role: {
       type: String,
       enum: ["user", "admin", "superadmin"],
