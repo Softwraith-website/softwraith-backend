@@ -1,105 +1,37 @@
-import Course from "../models/Course.js";
-import Lecture from "../models/Lecture.js";
-import Enrollment from "../models/Enrollment.js";
+import * as courseService from "../services/courseService.js";
 
-const courseFields = [
-  "title",
-  "slug",
-  "description",
-  "thumbnail",
-  "price",
-  "category",
-  "syllabusUrl",
-  "duration",
-  "level",
-  "isPublished",
-];
-
-const pickCoursePayload = (body) => {
-  const payload = {};
-  for (const field of courseFields) {
-    if (body[field] !== undefined) payload[field] = body[field];
-  }
-  if (payload.price !== undefined) payload.price = Number(payload.price) || 0;
-  return payload;
-};
-
-// GET ALL COURSES (Public)
-export const getCourses = async (req, res) => {
+export const getCourses = async (req, res, next) => {
   try {
-    const courses = await Course.find({ isPublished: true });
+    const { search, category, level } = req.query;
+    const courses = await courseService.listPublished({ search, category, level });
     res.json(courses);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  } catch (err) { next(err); }
 };
 
-// GET SINGLE COURSE
-export const getCourseById = async (req, res) => {
+export const getCourseById = async (req, res, next) => {
   try {
-    const course = await Course.findById(req.params.id);
-
-    if (!course) {
-      return res.status(404).json({ message: "Course not found" });
-    }
-
+    const course = await courseService.getById(req.params.id);
     res.json(course);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  } catch (err) { next(err); }
 };
 
-// CREATE COURSE (Admin)
-export const createCourse = async (req, res) => {
+export const createCourse = async (req, res, next) => {
   try {
-    const payload = pickCoursePayload(req.body);
-
-    if (!payload.title || !payload.description) {
-      return res.status(400).json({ message: "Title and description are required" });
-    }
-
-    const course = await Course.create({
-      ...payload,
-      createdBy: req.user._id,
-    });
-
+    const course = await courseService.create(req.body, req.user._id);
     res.status(201).json(course);
-
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  } catch (err) { next(err); }
 };
 
-// UPDATE COURSE (Admin)
-export const updateCourse = async (req, res) => {
+export const updateCourse = async (req, res, next) => {
   try {
-    const course = await Course.findById(req.params.id);
-    if (!course) return res.status(404).json({ message: "Course not found" });
-
-    Object.assign(course, pickCoursePayload(req.body));
-    await course.save();
-
+    const course = await courseService.update(req.params.id, req.body);
     res.json(course);
-
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  } catch (err) { next(err); }
 };
 
-// DELETE COURSE (Admin)
-export const deleteCourse = async (req, res) => {
+export const deleteCourse = async (req, res, next) => {
   try {
-    const course = await Course.findById(req.params.id);
-    if (!course) return res.status(404).json({ message: "Course not found" });
-
-    await Promise.all([
-      Lecture.deleteMany({ courseId: course._id }),
-      Enrollment.deleteMany({ courseId: course._id }),
-      course.deleteOne(),
-    ]);
-
+    await courseService.remove(req.params.id);
     res.json({ message: "Course deleted" });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
+  } catch (err) { next(err); }
 };
